@@ -1,107 +1,81 @@
-# York University Parking System
+# YorkU Parking System
 
-## 🚀 Project Overview
-The York University Parking System is a comprehensive solution designed to **optimize parking management** on campus. This project simplifies the process of locating, reserving, and monitoring parking spaces, improving efficiency for both students and staff.  
+A Java desktop app for booking and paying for campus parking. Clients reserve a space, pay a deposit and settle the rest at checkout, while managers control which lots and spaces are open.
 
-The system integrates **real-time availability tracking**, **automated notifications**, and **analytics dashboards**, providing a seamless parking experience while reducing congestion and manual management efforts.
+**Java 17 · Swing · Maven · JUnit 5**
 
----
+<p>
+  <img src="docs/welcome.png" alt="Welcome screen with client, manager and super manager login, checkout and registration" width="380">
+  <img src="docs/login.png" alt="Client login screen with role selection" width="380">
+</p>
 
-## 🎯 Key Features
-- **Real-Time Parking Tracking:** Monitor available and occupied parking spaces across campus in real-time.
-- **Reservation System:** Reserve parking spots in advance to avoid last-minute search delays.
-- **Notifications & Alerts:** Receive instant updates when a reserved spot is available or when parking restrictions apply.
-- **Data Analytics Dashboard:** Insights on peak hours, occupancy trends, and utilization rates.
-- **User-Friendly Interface:** Intuitive design for web and mobile platforms to ensure easy access for all users.
+## Features
 
----
+**Clients**
+- Register and log in as a student, faculty member, non-faculty staff member or visitor
+- Book one of 200 spaces by licence plate and time, priced by role
+- Pay a one-hour deposit when booking and the balance at checkout
+- Extend or cancel a booking from the dashboard
+- Pay by credit card, or by mobile with a one-time code (both simulated)
 
-## 🛠️ Technologies Used
-- **Backend:** Python, Flask, SQLite
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap
-- **Data Management:** SQLite for real-time parking data storage
-- **Visualization & Analytics:** Matplotlib, Seaborn, custom dashboards
-- **Tools:** Git, VS Code, Jupyter Notebook  
+**Managers**
+- Enable or disable a whole parking lot or a single space
+- See the status of every space in one view
 
----
+**Super managers**
+- Generate manager accounts with random passwords
 
-## 📋 Functionalities
-1. **Parking Spot Monitoring:** Tracks which parking spots are occupied or free.
-2. **Reservation & Booking:** Allows users to reserve spots for specific time slots.
-3. **Notifications:** Sends alerts via email or SMS for reservation confirmation and availability.
-4. **Reporting:** Generates reports on parking trends, spot utilization, and peak hours.
-5. **User Management:** Supports different roles like students, faculty, and admin with specific permissions.
+| Role | Hourly rate |
+|---|---:|
+| Student | $5 |
+| Faculty | $8 |
+| Non-faculty staff | $10 |
+| Visitor | $15 |
 
----
+## Design
 
-## 💡 Use Cases
-- **Students:** Quickly locate available parking spots to save time.
-- **Faculty & Staff:** Ensure efficient allocation of reserved spots for staff members.
-- **Campus Administration:** Analyze parking data for better space management and planning.
+The code is split into packages for the interface (`gui`), booking and parking logic (`service`), payments (`payment`), and data models (`models`). Data is stored in CSV files, so there is no database to set up.
 
----
+| Pattern | Where | Purpose |
+|---|---|---|
+| Strategy | `PaymentStrategy`, `CreditCardPayment`, `MobilePayment` | Switch payment method without changing the checkout code |
+| Decorator | `ExtendedBooking` wraps `Booking` | Add the cost of extra hours to an existing booking |
+| Factory | `UserFactory` | Create the right user type from a role |
+| Observer | `Observer`, `UserNotifier` | Notify users of status changes |
+| Singleton | `ParkingSystem` | Keep one shared system instance |
 
-## 🏗️ Project Structure
-yorku-parking-system/
-│
-├── app/ # Flask application code
-├── static/ # CSS, JavaScript, images
-├── templates/ # HTML templates
-├── database/ # SQLite database
-├── notebooks/ # Jupyter notebooks for data analysis
-├── README.md # Project documentation
-└── requirements.txt # Python dependencies
+Strategy runs in the live payment flow. The others are standalone classes that aren't connected to the interface yet.
 
+## Run it
 
----
+Requires Java 17 or later and Maven.
 
-## 🚀 Getting Started
-### Prerequisites
-- Python 3.7+
-- Flask
-- SQLite
-- Required Python packages: see `requirements.txt`
-
-### Installation
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/yorku-parking-system.git
-cd yorku-parking-system
+git clone https://github.com/vedansshhh/YorkUParkingSystem.git
+cd YorkUParkingSystem/YorkUParkingSystem
+mvn compile exec:java
+```
 
+Sample accounts are in `src/main/resources/users.csv`. Run the app from the folder above, because it reads its data files by relative path.
 
-Install dependencies:
+## Tests
 
-pip install -r requirements.txt
+```bash
+mvn test
+```
 
+The suite has 157 JUnit 5 tests covering bookings, payments, users, parking spaces and login. 144 pass. The other 13, in the user and service tests, still need fixing. The login tests need a display to run.
 
-Run the Flask app:
+## Known limitations
 
-python app.py
+- Booking a space doesn't mark it as occupied yet, so it can be booked twice.
+- The manager login checks the username and password but not the role.
+- Accounts registered as non-faculty staff can't log in, because the role is saved under a different name.
+- "Navigate to My Spot" doesn't find spaces, because it expects a different file format.
+- Passwords are stored in plain text. This is a course project, not production software.
 
+## Author
 
-Open your browser at http://127.0.0.1:5000 to access the system.
+**Vedansh Patel** · [GitHub](https://github.com/vedansshhh) · [LinkedIn](https://www.linkedin.com/in/vedansh-patel-862a78249/)
 
-📊 Achievements
-
-Reduced average time spent searching for parking by 40% in simulations.
-
-Enabled real-time occupancy tracking for over 500 parking spaces.
-
-Designed a dashboard analytics feature to identify peak usage and optimize space allocation.
-
-Successfully implemented role-based access for students, faculty, and administrators.
-
-🤝 Contributing
-
-Contributions are welcome! Please submit a pull request or open an issue for suggestions and improvements.
-
-📄 License
-
-This project is licensed under the MIT License.
-
-✨ Author
-
-Harsh Khandelwal
-AI & Machine Learning Enthusiast | Software Developer | Data Analyst
-GitHub
- | LinkedIn
+Built as a group project for EECS 3311 (Software Design) at York University.
