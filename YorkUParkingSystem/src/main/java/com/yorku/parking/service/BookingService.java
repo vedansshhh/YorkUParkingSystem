@@ -1,17 +1,16 @@
 package com.yorku.parking.service;
 
+import com.yorku.parking.utils.BookingUtil;
+import com.yorku.parking.utils.CSVHandler;
+
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class BookingService {
     private static final String BOOKINGS_FILE = "src/main/resources/bookings.csv";
-    private static final String PARKING_SPACES_FILE = "src/main/resources/parking_spaces.csv";
     private static final String USERS_FILE = "src/main/resources/users.csv";
 
     public List<String> getBookingsForUser(String username) {
@@ -30,11 +29,14 @@ public class BookingService {
         return bookings;
     }
 
+    /** Removes the booking and makes its space available again. */
     public boolean cancelBooking(String selectedBooking) {
         try {
             String parkingSpot = selectedBooking.split(",")[3].trim();
-            removeBookingLine(selectedBooking);
-            updateSpaceStatus(parkingSpot, "Available");
+            List<String> rows = CSVHandler.readRows(BOOKINGS_FILE);
+            if (!rows.removeIf(row -> row.trim().equals(selectedBooking.trim()))) return false;
+            CSVHandler.writeRows(BOOKINGS_FILE, rows);
+            BookingUtil.setSpaceStatus(parkingSpot, "Occupied", "Available");
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -42,36 +44,27 @@ public class BookingService {
         }
     }
 
+    /** Ends a booking once its balance is paid, which frees the space. */
+    public boolean completeBooking(String booking) {
+        return cancelBooking(booking);
+    }
+
     public boolean extendBooking(String selectedBooking, int newDuration) {
         String[] parts = selectedBooking.split(",");
         if (parts.length < 5) return false;
 
-        File inputFile = new File(BOOKINGS_FILE);
-        File tempFile = new File(BOOKINGS_FILE + ".temp");
-        boolean updated = false;
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
-             PrintWriter writer = new PrintWriter(new FileWriter(tempFile))) {
-
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.equals(selectedBooking)) {
-                    writer.println(parts[0] + "," + parts[1] + "," + parts[2] + "," + parts[3] + "," + newDuration);
-                    updated = true;
-                } else {
-                    writer.println(line);
-                }
-            }
-
-            if (updated) {
-                inputFile.delete();
-                tempFile.renameTo(inputFile);
-            }
+        try {
+            List<String> rows = CSVHandler.readRows(BOOKINGS_FILE);
+            int index = rows.indexOf(selectedBooking);
+            if (index < 0) return false;
+            parts[4] = String.valueOf(newDuration);
+            rows.set(index, String.join(",", parts));
+            CSVHandler.writeRows(BOOKINGS_FILE, rows);
+            return true;
         } catch (IOException e) {
             e.printStackTrace();
             return false;
         }
-        return updated;
     }
 
     public String getUserRole(String username) {
@@ -98,48 +91,4 @@ public class BookingService {
         };
     }
 
-    private void removeBookingLine(String bookingLine) {
-        File inputFile = new File(BOOKINGS_FILE);
-        File tempFile = new File(BOOKINGS_FILE + ".temp");
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
-             PrintWriter writer = new PrintWriter(new FileWriter(tempFile))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (!line.trim().equals(bookingLine.trim())) {
-                    writer.println(line);
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        inputFile.delete();
-        tempFile.renameTo(inputFile);
-    }
-
-    private void updateSpaceStatus(String spaceInfo, String status) {
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(PARKING_SPACES_FILE))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 3 && parts[0].equals(spaceInfo)) {
-                    lines.add(parts[0] + "," + parts[1] + "," + status);
-                } else {
-                    lines.add(line);
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        try (PrintWriter writer = new PrintWriter(new FileWriter(PARKING_SPACES_FILE))) {
-            for (String updatedLine : lines) {
-                writer.println(updatedLine);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 }

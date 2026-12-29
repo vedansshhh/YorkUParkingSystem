@@ -4,3 +4,4 @@ admin,admin123,manager,enabled
 bob,pass789,visitor,enabled
 staff,staff123,nonfaculty,enabled
 disabled1,pass000,student,disabled
+superadmin,super123,supermanager,enabled

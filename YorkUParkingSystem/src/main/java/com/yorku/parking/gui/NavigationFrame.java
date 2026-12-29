@@ -1,9 +1,10 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.service.BookingService;
+import com.yorku.parking.service.ParkingService;
+
 import javax.swing.*;
 import java.awt.*;
-import java.io.*;
-import java.util.*;
 
 public class NavigationFrame extends JFrame {
     private JTextField spaceIdField;
@@ -44,6 +45,7 @@ public class NavigationFrame extends JFrame {
 
         add(inputPanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
+        showBookedSpace(username);
         setVisible(true);
     }
 
@@ -54,39 +56,34 @@ public class NavigationFrame extends JFrame {
             return;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/parking_spaces.csv"))) {
-            String line;
-            boolean found = false;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 4 && parts[0].equalsIgnoreCase(id)) {
-                    found = true;
-                    String location = parts[1];
-                    String lot = parts[2];
-                    String status = parts[3];
+        String[] space = new ParkingService().findSpace(id);
+        if (space == null) {
+            outputArea.setText("❌ Parking Space ID not found. Use the format PS001-A1.");
+            return;
+        }
 
-                    outputArea.setText("📍 Navigation Details\n---------------------------\n");
-                    outputArea.append("🔹 Space ID: " + parts[0] + "\n");
-                    outputArea.append("📌 Lot: " + lot + "\n");
-                    outputArea.append("📍 Location: " + location + "\n");
-                    outputArea.append("🚦 Status: " + status + "\n\n");
+        String lot = space[0];
+        String spot = space[1];
+        outputArea.setText("📍 Navigation Details\n---------------------------\n");
+        outputArea.append("📌 Lot: " + lot + "\n");
+        outputArea.append("🔹 Space: " + spot + "\n");
+        outputArea.append("🚦 Status: " + space[2] + "\n\n");
 
-                    outputArea.append("➡ Directions:\n");
-                    outputArea.append("1. Enter campus gate 3\n");
-                    outputArea.append("2. Follow signs to Lot " + lot + "\n");
-                    outputArea.append("3. Turn left at checkpoint near building " + location + "\n");
-                    outputArea.append("4. Find your spot: " + parts[0] + "\n");
-                    break;
-                }
+        outputArea.append("➡ Directions:\n");
+        outputArea.append("1. Enter campus gate 3\n");
+        outputArea.append("2. Follow signs to Lot " + lot + "\n");
+        outputArea.append("3. Find your spot: " + spot + "\n");
+    }
+
+    /** Fills in the space from the user's first booking, if they have one. */
+    private void showBookedSpace(String username) {
+        for (String booking : new BookingService().getBookingsForUser(username)) {
+            String[] parts = booking.split(",");
+            if (parts.length >= 5) {
+                spaceIdField.setText(parts[3]);
+                navigateToSpace();
+                return;
             }
-
-            if (!found) {
-                outputArea.setText("❌ Parking Space ID not found.");
-            }
-
-        } catch (IOException e) {
-            outputArea.setText("⚠ Error reading parking_spaces.csv");
-            e.printStackTrace();
         }
     }
 }

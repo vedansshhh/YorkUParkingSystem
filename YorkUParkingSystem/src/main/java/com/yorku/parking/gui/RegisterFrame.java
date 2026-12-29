@@ -1,5 +1,7 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.utils.CSVHandler;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -75,7 +77,7 @@ public class RegisterFrame extends JFrame {
         String password = new String(passwordField.getPassword()).trim();
         String role = studentBtn.isSelected() ? "student" :
                       facultyBtn.isSelected() ? "faculty" :
-                      nonFacultyBtn.isSelected() ? "non-faculty staff" :
+                      nonFacultyBtn.isSelected() ? "nonfaculty" :
                       visitorBtn.isSelected() ? "visitor" : "";
 
         if (email.isEmpty() || password.isEmpty() || role.isEmpty()) {
@@ -83,8 +85,14 @@ public class RegisterFrame extends JFrame {
             return;
         }
 
-        try (PrintWriter out = new PrintWriter(new FileWriter("src/main/resources/users.csv", true))) {
-            out.println(email + "," + password + "," + role);
+        // A comma would shift the CSV columns and could change the account's role
+        if (email.contains(",") || password.contains(",")) {
+            JOptionPane.showMessageDialog(this, "Email and password can't contain commas.");
+            return;
+        }
+
+        try {
+            CSVHandler.appendRow("src/main/resources/users.csv", email + "," + password + "," + role + ",enabled");
         } catch (IOException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error saving registration.", "Error", JOptionPane.ERROR_MESSAGE);

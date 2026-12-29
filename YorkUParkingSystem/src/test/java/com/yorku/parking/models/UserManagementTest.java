@@ -172,7 +172,7 @@ class UserManagementTest {
         List<String> lines = Files.readAllLines(Path.of(TEST_USERS_FILE));
         assertEquals(initialCount + 2, lines.size());
         
-        long newManagerCount = lines.stream()
+        long newManagerCount = lines.stream().skip(initialCount)
             .filter(line -> line.split(",")[2].equals("Manager"))
             .count();
         assertEquals(2, newManagerCount);
@@ -222,7 +222,7 @@ class UserManagementTest {
         if (Files.exists(Path.of(original))) {
             Files.copy(Path.of(original), Path.of(backup), StandardCopyOption.REPLACE_EXISTING);
         }
-        Files.write(Path.of(original), String.join("\n", contents).getBytes());
+        Files.write(Path.of(original), (String.join("\n", contents) + "\n").getBytes());
     }
 
     private void restoreFile(String backup, String original) throws IOException {

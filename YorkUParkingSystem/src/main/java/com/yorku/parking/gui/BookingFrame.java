@@ -6,9 +6,7 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.Random;
 
 import javax.swing.JButton;
@@ -94,21 +92,13 @@ public class BookingFrame extends JFrame {
         return Integer.parseInt(endTime.split(":")[0]) - Integer.parseInt(startTime.split(":")[0]);
     }
 
-    private void updateSpaceStatus(String selectedSpace, String status) {
-        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/parking_spaces.csv"));
-             PrintWriter out = new PrintWriter(new FileWriter("src/main/resources/parking_spaces_temp.csv"))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                String spaceId = parts[0] + "-" + parts[1];
-                if (spaceId.equals(selectedSpace)) {
-                    out.println(parts[0] + "," + parts[1] + "," + status);
-                } else {
-                    out.println(line);
-                }
-            }
+    /** Marks the space as occupied. Returns false if it's no longer available. */
+    private boolean reserveSpace(String selectedSpace) {
+        try {
+            return BookingUtil.setSpaceStatus(selectedSpace, "Available", "Occupied");
         } catch (IOException e) {
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -153,8 +143,11 @@ public class BookingFrame extends JFrame {
         int option = JOptionPane.showConfirmDialog(this, message, "Confirm Booking", JOptionPane.OK_CANCEL_OPTION);
 
         if (option == JOptionPane.OK_OPTION) {
+            if (!reserveSpace(selectedSpace)) {
+                JOptionPane.showMessageDialog(this, "That space is no longer available. Please choose another.");
+                return;
+            }
             BookingUtil.saveBooking(username, licensePlate, selectedSpace, hours);
-            updateSpaceStatus(selectedSpace, "Occupied");
             dispose();
             new PaymentFrame(username, selectedSpace, role, hours, deposit, true); // true = deposit payment
         }

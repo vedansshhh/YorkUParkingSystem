@@ -153,10 +153,10 @@ public class PaymentFrame extends JFrame {
             logPayment(method, identifier);
             JOptionPane.showMessageDialog(this, "Payment of $" + amount + " Successful. Thank you!");
             dispose();
-            new DashboardFrame(username, false);
             if (onPaymentSuccess != null) {
                 onPaymentSuccess.run();
             }
+            new DashboardFrame(username, false);
         } else {
             JOptionPane.showMessageDialog(this, "Payment Failed. Try again.");
         }

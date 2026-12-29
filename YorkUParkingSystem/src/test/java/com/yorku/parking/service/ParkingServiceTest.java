@@ -102,15 +102,9 @@ class ParkingServiceTest {
 
     @Test
     void testLoadParkingLotsWithIOException() throws IOException {
-        // Temporarily make the file read-only
-        File parkingFile = new File(TEST_SPACES_FILE);
-        parkingFile.setReadOnly();
-        try {
-            String[] result = parkingService.loadParkingLots();
-            assertEquals(0, result.length);
-        } finally {
-            parkingFile.setWritable(true);
-        }
+        // A missing file makes reading fail; a read-only file wouldn't
+        Files.delete(Path.of(TEST_SPACES_FILE));
+        assertEquals(0, parkingService.loadParkingLots().length);
     }
 
     @Test
@@ -128,15 +122,9 @@ class ParkingServiceTest {
 
     @Test
     void testGetSensorDataWithIOException() throws IOException {
-        // Temporarily make the file read-only
-        File parkingFile = new File(TEST_SPACES_FILE);
-        parkingFile.setReadOnly();
-        try {
-            List<String> sensorData = parkingService.getSensorData();
-            assertTrue(sensorData.isEmpty());
-        } finally {
-            parkingFile.setWritable(true);
-        }
+        // A missing file makes reading fail; a read-only file wouldn't
+        Files.delete(Path.of(TEST_SPACES_FILE));
+        assertTrue(parkingService.getSensorData().isEmpty());
     }
 
     @Test

@@ -29,9 +29,7 @@ public class AccountGeneratorUtil {
     }
 
     private static void saveAccount(String username, String password) throws IOException {
-        try (PrintWriter out = new PrintWriter(new FileWriter(USER_FILE, true))) {
-            out.println(username + "," + password + ",Manager");
-        }
+        CSVHandler.appendRow(USER_FILE, username + "," + password + ",Manager,enabled");
     }
 
     private static String generateStrongPassword(int length) {

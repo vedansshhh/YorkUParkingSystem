@@ -128,27 +128,17 @@ class BookingServiceTest {
 
     @Test
     void testGetBookingsForUserWithIOException() throws IOException {
-        // Temporarily make the file read-only
-        File bookingsFile = new File(TEST_BOOKINGS_FILE);
-        bookingsFile.setReadOnly();
-        try {
-            List<String> bookings = bookingService.getBookingsForUser("user1");
-            assertTrue(bookings.isEmpty());
-        } finally {
-            bookingsFile.setWritable(true);
-        }
+        // A missing file makes reading fail; a read-only file wouldn't
+        Files.delete(Path.of(TEST_BOOKINGS_FILE));
+        List<String> bookings = bookingService.getBookingsForUser("user1");
+        assertTrue(bookings.isEmpty());
     }
 
     @Test
     void testGetUserRoleWithIOException() throws IOException {
-        // Temporarily make the file read-only
-        File usersFile = new File(TEST_USERS_FILE);
-        usersFile.setReadOnly();
-        try {
-            assertEquals("visitor", bookingService.getUserRole("user1"));
-        } finally {
-            usersFile.setWritable(true);
-        }
+        // A missing file makes reading fail; a read-only file wouldn't
+        Files.delete(Path.of(TEST_USERS_FILE));
+        assertEquals("visitor", bookingService.getUserRole("user1"));
     }
 
     @Test

@@ -15,7 +15,7 @@ A Java desktop app for booking and paying for campus parking. Clients reserve a 
 - Register and log in as a student, faculty member, non-faculty staff member or visitor
 - Book one of 200 spaces by licence plate and time, priced by role
 - Pay a one-hour deposit when booking and the balance at checkout
-- Extend or cancel a booking from the dashboard
+- Extend or cancel a booking from the dashboard, or get directions to the booked space
 - Pay by credit card, or by mobile with a one-time code (both simulated)
 
 **Managers**
@@ -56,7 +56,7 @@ cd YorkUParkingSystem/YorkUParkingSystem
 mvn compile exec:java
 ```
 
-Sample accounts are in `src/main/resources/users.csv`. Run the app from the folder above, because it reads its data files by relative path.
+Sample accounts for every role, including manager and super manager, are in `src/main/resources/users.csv`. Run the app from the folder above, because it reads its data files by relative path.
 
 ## Tests
 
@@ -64,15 +64,12 @@ Sample accounts are in `src/main/resources/users.csv`. Run the app from the fold
 mvn test
 ```
 
-The suite has 157 JUnit 5 tests covering bookings, payments, users, parking spaces and login. 144 pass. The other 13, in the user and service tests, still need fixing. The login tests need a display to run.
+The suite has 163 JUnit 5 tests covering bookings, checkout, payments, users, parking spaces and login.
 
 ## Known limitations
 
-- Booking a space doesn't mark it as occupied yet, so it can be booked twice.
-- The manager login checks the username and password but not the role.
-- Accounts registered as non-faculty staff can't log in, because the role is saved under a different name.
-- "Navigate to My Spot" doesn't find spaces, because it expects a different file format.
-- Passwords are stored in plain text. This is a course project, not production software.
+- Passwords are stored in plain text, and payments are simulated. This is a course project, not production software.
+- Bookings record a length in hours but not a date, so a space stays occupied until the client checks out or cancels.
 
 ## Author
 

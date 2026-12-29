@@ -1,5 +1,8 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.service.AuthService;
+import com.yorku.parking.service.BookingService;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -84,19 +87,7 @@ public class WelcomeFrame extends JFrame {
     }
 
     private boolean validateSuperManager(String username, String password) {
-        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/users.csv"))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 3 && parts[0].equals(username)
-                        && parts[1].equals(password) && parts[2].equalsIgnoreCase("SuperManager")) {
-                    return true;
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return false;
+        return new AuthService().authenticate(username, password, "SuperManager");
     }
     private void handleCheckout(String username) {
         try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/bookings.csv"))) {
@@ -117,7 +108,9 @@ public class WelcomeFrame extends JFrame {
                     double deposit = rate;
                     double remaining = total - deposit;
 
-                    new PaymentFrame(username, space, role, hours, remaining, false); // false = not a deposit
+                    String booking = line;
+                    PaymentFrame payment = new PaymentFrame(username, space, role, hours, remaining, false); // false = not a deposit
+                    payment.setOnPaymentSuccess(() -> new BookingService().completeBooking(booking));
                     return;
                 }
             }

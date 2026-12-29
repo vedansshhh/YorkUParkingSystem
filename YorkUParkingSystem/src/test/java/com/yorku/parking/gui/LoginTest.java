@@ -1,5 +1,6 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.service.AuthService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -11,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoginTest {
     private static final String TEST_USERS_FILE = "src/main/resources/users.csv";
     private static final String BACKUP_USERS = "src/main/resources/users_backup.csv";
-    private RoleBasedLoginFrame loginFrame;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -24,8 +24,6 @@ class LoginTest {
             "staff,staff123,nonfaculty,enabled",
             "disabled1,pass000,student,disabled"
         );
-        
-        loginFrame = new RoleBasedLoginFrame("Client");
     }
 
     @AfterEach
@@ -74,32 +72,12 @@ class LoginTest {
     }
 
     private boolean validateCredentials(String username, String password, String role) {
-        if (username == null || password == null || role == null || 
-            username.isEmpty() || password.isEmpty() || role.isEmpty()) {
-            return false;
-        }
-
-        try (BufferedReader br = new BufferedReader(new FileReader(TEST_USERS_FILE))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 4 && 
-                    parts[0].equals(username) && 
-                    parts[1].equals(password) && 
-                    parts[2].equalsIgnoreCase(role) &&
-                    parts[3].equals("enabled")) {
-                    return true;
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            return false;
-        }
-        return false;
+        return new AuthService().authenticate(username, password, role);
     }
 
     private void backupAndCreateTestFile(String original, String backup, String... contents) throws IOException {
-        if (Files.exists(Path.of(original))) {
+        // Keep the first backup, so calling this twice in one test doesn't lose the real data
+        if (Files.exists(Path.of(original)) && !Files.exists(Path.of(backup))) {
             Files.copy(Path.of(original), Path.of(backup), StandardCopyOption.REPLACE_EXISTING);
         }
         Files.write(Path.of(original), String.join("\n", contents).getBytes());

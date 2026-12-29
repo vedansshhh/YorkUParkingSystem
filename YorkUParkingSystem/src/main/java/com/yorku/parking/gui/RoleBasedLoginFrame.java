@@ -1,9 +1,10 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.service.AuthService;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.io.*;
 
 public class RoleBasedLoginFrame extends JFrame {
     private JTextField userField;
@@ -134,20 +135,6 @@ public class RoleBasedLoginFrame extends JFrame {
     }
 
     private boolean validateCredentials(String username, String password, String role) {
-        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/users.csv"))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 3 &&
-                    parts[0].equalsIgnoreCase(username) &&
-                    parts[1].equals(password) &&
-                    parts[2].equalsIgnoreCase(role)) {
-                    return true;
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return false;
+        return new AuthService().authenticate(username, password, role);
     }
 }

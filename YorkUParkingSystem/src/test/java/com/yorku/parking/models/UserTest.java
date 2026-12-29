@@ -42,7 +42,7 @@ class UserTest {
     @MethodSource("userTypes")
     void testDisplayUserType(String type, User user, double rate, String expectedMessage) {
         user.displayUserType();
-        assertEquals(expectedMessage + "\r\n", outContent.toString());
+        assertEquals(expectedMessage + System.lineSeparator(), outContent.toString());
     }
 
     @ParameterizedTest

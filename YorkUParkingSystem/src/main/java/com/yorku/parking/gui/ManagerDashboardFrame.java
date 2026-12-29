@@ -1,5 +1,7 @@
 package com.yorku.parking.gui;
 
+import com.yorku.parking.service.AuthService;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -128,33 +130,16 @@ public class ManagerDashboardFrame extends JFrame {
             return;
         }
 
-        File file = new File("src/main/resources/users.csv"); // Update the path if necessary
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            boolean loginSuccess = false;
-
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length >= 2 && parts[0].equals(username) && parts[1].equals(password)) {
-                    loginSuccess = true;
-                    break;
-                }
-            }
-
-            if (loginSuccess) {
-                JOptionPane.showMessageDialog(this, "Login successful!");
-                remove(loginPanel);
-                buildDashboardPanel();
-                add(dashboardPanel, BorderLayout.CENTER);
-                revalidate();
-                repaint();
-                refreshStatus();
-            } else {
-                JOptionPane.showMessageDialog(this, "Invalid credentials.", "Login Failed", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "Error reading manager credentials.");
-            ex.printStackTrace();
+        if (new AuthService().authenticate(username, password, "Manager")) {
+            JOptionPane.showMessageDialog(this, "Login successful!");
+            remove(loginPanel);
+            buildDashboardPanel();
+            add(dashboardPanel, BorderLayout.CENTER);
+            revalidate();
+            repaint();
+            refreshStatus();
+        } else {
+            JOptionPane.showMessageDialog(this, "Invalid credentials.", "Login Failed", JOptionPane.ERROR_MESSAGE);
         }
     }
 
